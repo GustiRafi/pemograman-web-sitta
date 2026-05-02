@@ -136,7 +136,10 @@
             const body = document.getElementById('stokBody');
             body.innerHTML = '';
             
-            dataBahanAjar.forEach((item, index) => {
+            // Get data from localStorage
+            const data = getStok();
+            
+            data.forEach((item, index) => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>
@@ -175,7 +178,10 @@
                 cover: document.getElementById('cover').value
             };
             
-            dataBahanAjar.push(newItem);
+            let data = getStok();
+            data.push(newItem);
+            saveStok(data);
+            
             renderStok();
             hideModal();
             this.reset();
@@ -204,7 +210,10 @@
                 color: '#f8fafc'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    dataBahanAjar.splice(index, 1);
+                    let data = getStok();
+                    data.splice(index, 1);
+                    saveStok(data);
+                    
                     renderStok();
                     Swal.fire({
                         title: 'Terhapus!',

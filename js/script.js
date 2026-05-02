@@ -1,3 +1,29 @@
+// Data Initialization (LocalStorage Sync)
+function initData() {
+    if (!localStorage.getItem('dataPengguna')) {
+        localStorage.setItem('dataPengguna', JSON.stringify(dataPengguna));
+    }
+    if (!localStorage.getItem('dataBahanAjar')) {
+        localStorage.setItem('dataBahanAjar', JSON.stringify(dataBahanAjar));
+    }
+}
+
+function getUsers() {
+    return JSON.parse(localStorage.getItem('dataPengguna')) || [];
+}
+
+function getStok() {
+    return JSON.parse(localStorage.getItem('dataBahanAjar')) || [];
+}
+
+function saveUsers(users) {
+    localStorage.setItem('dataPengguna', JSON.stringify(users));
+}
+
+function saveStok(stok) {
+    localStorage.setItem('dataBahanAjar', JSON.stringify(stok));
+}
+
 // Greeting Logic
 function updateGreeting() {
     const greetingEl = document.getElementById('greeting');
@@ -45,6 +71,14 @@ function logout() {
         }
     });
 }
+
+// Initialization
+document.addEventListener('DOMContentLoaded', () => {
+    initData();
+    checkSession();
+    updateGreeting();
+    setActiveLink();
+});
 
 // Tracking Search Logic
 const trackingForm = document.getElementById('trackingForm');

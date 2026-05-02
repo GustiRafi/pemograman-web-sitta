@@ -114,7 +114,9 @@
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             
-            const user = dataPengguna.find(u => u.email === email && u.password === password);
+            // Get users from localStorage
+            const users = getUsers();
+            const user = users.find(u => u.email === email && u.password === password);
             
             if (user) {
                 localStorage.setItem('currentUser', JSON.stringify(user));
@@ -141,28 +143,81 @@
 
         function handleForgot(e) {
             e.preventDefault();
-            closeModal('forgotModal');
-            Swal.fire({
-                title: 'Terkirim!',
-                text: 'Instruksi pemulihan telah dikirim ke email Anda.',
-                icon: 'success',
-                background: '#0f172a',
-                color: '#f8fafc',
-                confirmButtonColor: '#e11d48'
-            });
+            const email = e.target.querySelector('input[type="email"]').value;
+            
+            let users = getUsers();
+            const userIndex = users.findIndex(u => u.email === email);
+            
+            if (userIndex !== -1) {
+                // Simulating password reset
+                users[userIndex].password = 'reset123'; // Temporary password
+                saveUsers(users);
+                
+                closeModal('forgotModal');
+                Swal.fire({
+                    title: 'Terkirim!',
+                    text: 'Kata sandi Anda telah direset menjadi: reset123. Silakan segera ganti setelah login.',
+                    icon: 'success',
+                    background: '#0f172a',
+                    color: '#f8fafc',
+                    confirmButtonColor: '#e11d48'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Gagal',
+                    text: 'Email tidak ditemukan.',
+                    icon: 'error',
+                    background: '#0f172a',
+                    color: '#f8fafc',
+                    confirmButtonColor: '#e11d48'
+                });
+            }
         }
 
         function handleRegister(e) {
             e.preventDefault();
+            const inputs = e.target.querySelectorAll('input');
+            const name = inputs[0].value;
+            const email = inputs[1].value;
+            const password = inputs[2].value;
+            
+            let users = getUsers();
+            
+            // Check if email already exists
+            if (users.find(u => u.email === email)) {
+                Swal.fire({
+                    title: 'Gagal',
+                    text: 'Email sudah terdaftar.',
+                    icon: 'error',
+                    background: '#0f172a',
+                    color: '#f8fafc',
+                    confirmButtonColor: '#e11d48'
+                });
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                nama: name,
+                email: email,
+                password: password,
+                role: "User Baru",
+                lokasi: "Pusat"
+            };
+            
+            users.push(newUser);
+            saveUsers(users);
+            
             closeModal('registerModal');
             Swal.fire({
                 title: 'Pendaftaran Berhasil!',
-                text: 'Silakan login menggunakan email yang telah didaftarkan.',
+                text: 'Silakan login menggunakan akun baru Anda.',
                 icon: 'success',
                 background: '#0f172a',
                 color: '#f8fafc',
                 confirmButtonColor: '#e11d48'
             });
+            e.target.reset();
         }
     </script>
 </body>
