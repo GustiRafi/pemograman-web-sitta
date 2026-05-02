@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA - Sistem Informasi Transaksi & Tracking</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; 
+            width: 100vw; height: 100vh;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center; 
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .modal-content {
+            width: 90%; max-width: 500px; 
+            padding: 3rem;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="animate-fade">
+    <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 1rem;">
+        <div class="glass" style="width: 100%; max-width: 450px; padding: 3rem;">
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <h1 class="logo" style="font-size: 2.5rem; margin-bottom: 0.5rem;">SITTA</h1>
+                <p style="color: var(--text-muted);">Masuk ke sistem manajemen bahan ajar</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="email">Email Institusi</label>
+                    <input type="email" id="email" placeholder="contoh@ut.ac.id" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Kata Sandi</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        Masuk Sekarang
+                    </button>
+                </div>
+            </form>
+
+            <div style="text-align: center; display: flex; flex-direction: column; gap: 1rem;">
+                <a href="javascript:void(0)" onclick="openModal('forgotModal')" style="color: var(--accent); text-decoration: none; font-size: 0.875rem; font-weight: 500;">
+                    Lupa kata sandi?
+                </a>
+                <p style="font-size: 0.875rem; color: var(--text-muted);">
+                    Belum punya akun? 
+                    <a href="javascript:void(0)" onclick="openModal('registerModal')" style="color: var(--accent); text-decoration: none; font-weight: 600;">Daftar Sekarang</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotModal" class="modal">
+        <div class="glass modal-content animate-fade">
+            <h3 class="font-display" style="margin-bottom: 1.5rem;">Lupa Kata Sandi</h3>
+            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.875rem;">Masukkan email Anda untuk menerima instruksi pemulihan.</p>
+            <form onsubmit="handleForgot(event)">
+                <div class="input-group">
+                    <label>Email Terdaftar</label>
+                    <input type="email" placeholder="contoh@ut.ac.id" required>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="button" onclick="closeModal('forgotModal')" class="btn btn-outline" style="flex: 1; justify-content: center;">Batal</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 2; justify-content: center;">Kirim Instruksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="glass modal-content animate-fade">
+            <h3 class="font-display" style="margin-bottom: 1.5rem;">Daftar Akun Baru</h3>
+            <form onsubmit="handleRegister(event)">
+                <div class="input-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" placeholder="Nama Lengkap" required>
+                </div>
+                <div class="input-group">
+                    <label>Email Institusi</label>
+                    <input type="email" placeholder="contoh@ut.ac.id" required>
+                </div>
+                <div class="input-group">
+                    <label>Kata Sandi</label>
+                    <input type="password" placeholder="••••••••" required>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="button" onclick="closeModal('registerModal')" class="btn btn-outline" style="flex: 1; justify-content: center;">Batal</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 2; justify-content: center;">Daftar Sekarang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            const user = dataPengguna.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                window.location.href = 'dashboard.html';
+            } else {
+                Swal.fire({
+                    title: 'Akses Ditolak',
+                    text: 'Email atau kata sandi salah.',
+                    icon: 'error',
+                    background: '#0f172a',
+                    color: '#f8fafc',
+                    confirmButtonColor: '#e11d48'
+                });
+            }
+        });
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function handleForgot(e) {
+            e.preventDefault();
+            closeModal('forgotModal');
+            Swal.fire({
+                title: 'Terkirim!',
+                text: 'Instruksi pemulihan telah dikirim ke email Anda.',
+                icon: 'success',
+                background: '#0f172a',
+                color: '#f8fafc',
+                confirmButtonColor: '#e11d48'
+            });
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            closeModal('registerModal');
+            Swal.fire({
+                title: 'Pendaftaran Berhasil!',
+                text: 'Silakan login menggunakan email yang telah didaftarkan.',
+                icon: 'success',
+                background: '#0f172a',
+                color: '#f8fafc',
+                confirmButtonColor: '#e11d48'
+            });
+        }
+    </script>
+</body>
+</html>

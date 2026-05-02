@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Stok - SITTA</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; 
+            width: 100vw; height: 100vh;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center; 
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .modal-content {
+            width: 90%; max-width: 550px; 
+            padding: 3rem;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="animate-fade">
+    <nav>
+        <div class="container nav-content">
+            <a href="dashboard.html" class="logo" style="text-decoration: none;">SITTA</a>
+            <ul class="nav-links">
+                <li><a href="stok.html" class="active">Informasi Bahan Ajar</a></li>
+                <li><a href="tracking.html">Tracking Pengiriman</a></li>
+                <li class="dropdown">
+                    <a href="#">Laporan</a>
+                    <div class="dropdown-content">
+                        <a href="#">Monitoring Progress DO</a>
+                        <a href="#">Rekap Bahan Ajar</a>
+                    </div>
+                </li>
+                <li><a href="#">Histori Transaksi</a></li>
+            </ul>
+            <button onclick="logout()" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.75rem;">Logout</button>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 4rem;">
+        <header style="margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div>
+                <h2 class="font-display" style="font-size: 2.5rem; margin-bottom: 0.5rem;">Informasi Stok</h2>
+                <p style="color: var(--text-muted);">Manajemen ketersediaan bahan ajar (BMP)</p>
+            </div>
+            <button onclick="showModal()" class="btn btn-primary">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>
+                Tambah Stok Baru
+            </button>
+        </header>
+
+        <div class="glass" style="padding: 1.5rem;">
+            <div class="table-container">
+                <table id="stokTable">
+                    <thead>
+                        <tr>
+                            <th>COVER</th>
+                            <th>KODE LOKASI</th>
+                            <th>KODE BARANG</th>
+                            <th>NAMA BARANG</th>
+                            <th>JENIS</th>
+                            <th>EDISI</th>
+                            <th>STOK</th>
+                            <th>AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stokBody">
+                        <!-- Data will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Stock Modal -->
+    <div id="addModal" class="modal">
+        <div class="glass modal-content animate-fade">
+            <h3 class="font-display" style="margin-bottom: 2rem;">Tambah Item Baru</h3>
+            <form id="addStokForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="input-group">
+                        <label>Kode Lokasi</label>
+                        <input type="text" id="kodeLokasi" placeholder="Misal: 0TMP01" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Kode Barang</label>
+                        <input type="text" id="kodeBarang" placeholder="Misal: ASIP4301" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Nama Barang</label>
+                    <input type="text" id="namaBarang" placeholder="Nama Buku / Modul" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                    <div class="input-group">
+                        <label>Jenis</label>
+                        <select id="jenisBarang">
+                            <option value="BMP">BMP</option>
+                            <option value="Non-BMP">Non-BMP</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Edisi</label>
+                        <input type="text" id="edisi" placeholder="1" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Stok</label>
+                        <input type="number" id="stok" placeholder="0" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>URL Gambar Cover (Opsional)</label>
+                    <input type="text" id="cover" placeholder="URL Gambar">
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="button" onclick="hideModal()" class="btn btn-outline" style="flex: 1; justify-content: center;">Batal</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 2; justify-content: center;">Simpan Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        function renderStok() {
+            const body = document.getElementById('stokBody');
+            body.innerHTML = '';
+            
+            dataBahanAjar.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div style="width: 50px; height: 70px; border-radius: 8px; overflow: hidden; background: var(--secondary); border: 1px solid var(--glass-border);">
+                            <img src="${item.cover || 'https://via.placeholder.com/50x70'}" alt="cover" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                    </td>
+                    <td style="font-weight: 600;">${item.kodeLokasi}</td>
+                    <td><code style="background: rgba(225, 29, 72, 0.1); color: var(--accent); padding: 0.25rem 0.5rem; border-radius: 4px;">${item.kodeBarang}</code></td>
+                    <td style="font-weight: 500;">${item.namaBarang}</td>
+                    <td><span class="glass" style="padding: 0.25rem 0.75rem; font-size: 0.75rem; border-radius: 99px;">${item.jenisBarang}</span></td>
+                    <td>${item.edisi}</td>
+                    <td style="font-weight: 700; color: ${item.stok < 200 ? 'var(--accent)' : 'inherit'}">${item.stok}</td>
+                    <td>
+                        <button onclick="deleteRow(${index})" class="btn btn-outline" style="padding: 0.5rem; color: #ef4444; border-color: rgba(239, 68, 68, 0.2);">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </td>
+                `;
+                body.appendChild(row);
+            });
+        }
+
+        function showModal() { document.getElementById('addModal').style.display = 'flex'; }
+        function hideModal() { document.getElementById('addModal').style.display = 'none'; }
+
+        document.getElementById('addStokForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newItem = {
+                kodeLokasi: document.getElementById('kodeLokasi').value,
+                kodeBarang: document.getElementById('kodeBarang').value,
+                namaBarang: document.getElementById('namaBarang').value,
+                jenisBarang: document.getElementById('jenisBarang').value,
+                edisi: document.getElementById('edisi').value,
+                stok: parseInt(document.getElementById('stok').value),
+                cover: document.getElementById('cover').value
+            };
+            
+            dataBahanAjar.push(newItem);
+            renderStok();
+            hideModal();
+            this.reset();
+            
+            Swal.fire({
+                title: 'Berhasil!',
+                text: 'Bahan ajar baru telah ditambahkan.',
+                icon: 'success',
+                background: '#0f172a',
+                color: '#f8fafc',
+                confirmButtonColor: '#e11d48'
+            });
+        });
+
+        function deleteRow(index) {
+            Swal.fire({
+                title: 'Hapus Item?',
+                text: "Data yang dihapus tidak dapat dikembalikan!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#1e293b',
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                background: '#0f172a',
+                color: '#f8fafc'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    dataBahanAjar.splice(index, 1);
+                    renderStok();
+                    Swal.fire({
+                        title: 'Terhapus!',
+                        text: 'Data bahan ajar telah dihapus.',
+                        icon: 'success',
+                        background: '#0f172a',
+                        color: '#f8fafc',
+                        confirmButtonColor: '#e11d48'
+                    });
+                }
+            });
+        }
+
+        window.onload = renderStok;
+    </script>
+</body>
+</html>

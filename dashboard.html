@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SITTA</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="animate-fade">
+    <nav>
+        <div class="container nav-content">
+            <a href="dashboard.html" class="logo" style="text-decoration: none;">SITTA</a>
+            <ul class="nav-links">
+                <li><a href="stok.html">Informasi Bahan Ajar</a></li>
+                <li><a href="tracking.html">Tracking Pengiriman</a></li>
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">Laporan</a>
+                    <div class="dropdown-content">
+                        <a href="#">Monitoring Progress DO</a>
+                        <a href="#">Rekap Bahan Ajar</a>
+                    </div>
+                </li>
+                <li><a href="#">Histori Transaksi</a></li>
+            </ul>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span id="userName" style="font-weight: 600; font-size: 0.875rem;">Admin</span>
+                <button onclick="logout()" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.75rem;">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 4rem;">
+        <header style="margin-bottom: 4rem;">
+            <h2 id="greeting" class="font-display" style="font-size: 3rem; margin-bottom: 0.5rem;">Selamat Pagi</h2>
+            <p style="color: var(--text-muted); font-size: 1.125rem;">Selamat datang kembali di Dashboard Aplikasi SITTA.</p>
+        </header>
+
+        <section class="glass" style="padding: 3rem; margin-bottom: 3rem;">
+            <h3 class="font-display" style="margin-bottom: 1.5rem;">Lacak Pengiriman</h3>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Masukkan Nomor Delivery Order (DO) untuk melihat status perjalanan paket.</p>
+            
+            <form id="trackingForm" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <input type="text" id="noDO" placeholder="Contoh: 2023001234" style="flex: 1; min-width: 250px;" required>
+                <button type="submit" class="btn btn-primary">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    Lacak Sekarang
+                </button>
+            </form>
+        </section>
+
+        <div class="dashboard-grid">
+            <div class="glass stat-card">
+                <h3>Total Bahan Ajar</h3>
+                <div class="value">1,284</div>
+                <div style="color: #10b981; font-size: 0.75rem; font-weight: 600; margin-top: 0.5rem;">↑ 12% dari bulan lalu</div>
+            </div>
+            <div class="glass stat-card">
+                <h3>Pengiriman Aktif</h3>
+                <div class="value">42</div>
+                <div style="color: var(--accent); font-size: 0.75rem; font-weight: 600; margin-top: 0.5rem;">5 butuh perhatian</div>
+            </div>
+            <div class="glass stat-card">
+                <h3>Transaksi Hari Ini</h3>
+                <div class="value">15</div>
+                <div style="color: #10b981; font-size: 0.75rem; font-weight: 600; margin-top: 0.5rem;">Sesuai target</div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

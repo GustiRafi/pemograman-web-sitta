@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Pengiriman - SITTA</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="animate-fade">
+    <nav>
+        <div class="container nav-content">
+            <a href="dashboard.html" class="logo" style="text-decoration: none;">SITTA</a>
+            <ul class="nav-links">
+                <li><a href="stok.html">Informasi Bahan Ajar</a></li>
+                <li><a href="tracking.html" class="active">Tracking Pengiriman</a></li>
+                <li class="dropdown">
+                    <a href="#">Laporan</a>
+                    <div class="dropdown-content">
+                        <a href="#">Monitoring Progress DO</a>
+                        <a href="#">Rekap Bahan Ajar</a>
+                    </div>
+                </li>
+                <li><a href="#">Histori Transaksi</a></li>
+            </ul>
+            <button onclick="logout()" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.75rem;">Logout</button>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 4rem;">
+        <header style="margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 2rem;">
+            <div>
+                <h2 class="font-display" style="font-size: 2.5rem; margin-bottom: 0.5rem;">Detail Pengiriman</h2>
+                <p id="trackingNoDisplay" style="color: var(--text-muted); font-size: 1.125rem;">Memuat data...</p>
+            </div>
+            <div id="statusBadge" class="glass" style="padding: 0.5rem 1.5rem; border-radius: 99px; font-weight: 600; color: var(--accent);">
+                ---
+            </div>
+        </header>
+
+        <div id="trackingContainer" style="display: none;">
+            <div style="display: grid; grid-template-columns: 1fr 350px; gap: 2rem; align-items: start;">
+                <div class="glass" style="padding: 2.5rem;">
+                    <h3 class="font-display" style="margin-bottom: 2rem;">Perjalanan Paket</h3>
+                    <div id="timeline" class="timeline">
+                        <!-- Timeline items will be injected here -->
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    <div class="glass" style="padding: 2rem;">
+                        <h4 class="font-display" style="margin-bottom: 1.5rem; color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 1px;">Penerima</h4>
+                        <div id="recipientInfo">
+                            <p id="recipientName" style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem;">---</p>
+                            <p id="recipientDetail" style="color: var(--text-muted); font-size: 0.875rem;">---</p>
+                        </div>
+                    </div>
+
+                    <div class="glass" style="padding: 2rem;">
+                        <h4 class="font-display" style="margin-bottom: 1.5rem; color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 1px;">Informasi Paket</h4>
+                        <div style="display: grid; gap: 1rem;">
+                            <div>
+                                <p style="color: var(--text-muted); font-size: 0.75rem;">Ekspedisi</p>
+                                <p id="expedition" style="font-weight: 600;">---</p>
+                            </div>
+                            <div>
+                                <p style="color: var(--text-muted); font-size: 0.75rem;">Tanggal Kirim</p>
+                                <p id="sendDate" style="font-weight: 600;">---</p>
+                            </div>
+                            <div>
+                                <p style="color: var(--text-muted); font-size: 0.75rem;">Total Pembayaran</p>
+                                <p id="totalPayment" style="font-weight: 600; color: #10b981;">---</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="noDataMessage" class="glass" style="padding: 5rem; text-align: center; display: none;">
+            <svg width="64" height="64" fill="none" stroke="var(--text-muted)" stroke-width="1" viewBox="0 0 24 24" style="margin-bottom: 1.5rem;"><path d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+            <h3 class="font-display">Nomor DO Tidak Ditemukan</h3>
+            <p style="color: var(--text-muted); margin-top: 0.5rem; margin-bottom: 2rem;">Pastikan nomor yang Anda masukkan sudah benar.</p>
+            <a href="dashboard.html" class="btn btn-outline">Kembali ke Dashboard</a>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const doNumber = urlParams.get('no');
+            
+            if (doNumber) {
+                renderTracking(doNumber);
+            } else {
+                document.getElementById('trackingNoDisplay').textContent = 'Silakan cari nomor DO di Dashboard.';
+                document.getElementById('noDataMessage').style.display = 'block';
+            }
+        };
+
+        function renderTracking(no) {
+            const data = dataTracking[no];
+            const container = document.getElementById('trackingContainer');
+            const noData = document.getElementById('noDataMessage');
+            
+            if (data) {
+                container.style.display = 'block';
+                noData.style.display = 'none';
+                
+                document.getElementById('trackingNoDisplay').textContent = `Delivery Order: #${data.nomorDO}`;
+                document.getElementById('statusBadge').textContent = data.status;
+                document.getElementById('recipientName').textContent = data.nama;
+                document.getElementById('expedition').textContent = data.ekspedisi;
+                document.getElementById('sendDate').textContent = data.tanggalKirim;
+                document.getElementById('totalPayment').textContent = data.total;
+                
+                const timeline = document.getElementById('timeline');
+                timeline.innerHTML = '';
+                
+                data.perjalanan.reverse().forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = `timeline-item ${index === 0 ? 'active' : ''}`;
+                    div.innerHTML = `
+                        <div class="timeline-content">
+                            <h4>${item.keterangan}</h4>
+                            <p>${item.waktu}</p>
+                        </div>
+                    `;
+                    timeline.appendChild(div);
+                });
+            } else {
+                container.style.display = 'none';
+                noData.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
