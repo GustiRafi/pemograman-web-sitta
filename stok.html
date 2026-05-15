@@ -3,231 +3,216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informasi Stok - SITTA</title>
+    <title>Stok Bahan Ajar - SITTA</title>
     <link rel="stylesheet" href="css/style.css">
-    <style>
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; 
-            width: 100vw; height: 100vh;
-            background: rgba(2, 6, 23, 0.85);
-            backdrop-filter: blur(8px);
-            z-index: 1000;
-            justify-content: center; 
-            align-items: center;
-            animation: fadeIn 0.3s ease-out;
-        }
-        .modal-content {
-            width: 90%; max-width: 550px; 
-            padding: 3rem;
-            position: relative;
-        }
-    </style>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body class="animate-fade">
-    <nav>
-        <div class="container nav-content">
-            <a href="dashboard.html" class="logo" style="text-decoration: none;">SITTA</a>
-            <ul class="nav-links">
-                <li><a href="stok.html" class="active">Informasi Bahan Ajar</a></li>
-                <li><a href="tracking.html">Tracking Pengiriman</a></li>
-                <li class="dropdown">
-                    <a href="#">Laporan</a>
-                    <div class="dropdown-content">
-                        <a href="#">Monitoring Progress DO</a>
-                        <a href="#">Rekap Bahan Ajar</a>
-                    </div>
-                </li>
-                <li><a href="#">Histori Transaksi</a></li>
-            </ul>
-            <button onclick="logout()" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.75rem;">Logout</button>
-        </div>
-    </nav>
-
-    <main class="container" style="padding-top: 4rem;">
-        <header style="margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
-            <div>
-                <h2 class="font-display" style="font-size: 2.5rem; margin-bottom: 0.5rem;">Informasi Stok</h2>
-                <p style="color: var(--text-muted);">Manajemen ketersediaan bahan ajar (BMP)</p>
+    <div id="app" v-cloak>
+        <nav>
+            <div class="container nav-content">
+                <a href="index.html" class="logo" style="text-decoration: none;">SITTA</a>
+                <ul class="nav-links">
+                    <li><a href="stok.html" class="active">Stok Bahan Ajar</a></li>
+                    <li><a href="tracking.html">Tracking DO</a></li>
+                </ul>
+                <div style="display: flex; gap: 1rem;">
+                    <a href="index.html" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.75rem;">Kembali ke Menu</a>
+                </div>
             </div>
-            <button onclick="showModal()" class="btn btn-primary">
-                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>
-                Tambah Stok Baru
-            </button>
-        </header>
+        </nav>
 
-        <div class="glass" style="padding: 1.5rem;">
-            <div class="table-container">
-                <table id="stokTable">
+        <main class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+            <header style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 class="font-display" style="font-size: 2.5rem; margin-bottom: 0.25rem;">Stok Bahan Ajar</h2>
+                    <p style="color: var(--text-muted);">Monitoring inventori UT seluruh daerah</p>
+                </div>
+                <button @click="openAddModal" class="btn btn-primary">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>
+                    Tambah Bahan Ajar
+                </button>
+            </header>
+
+            <!-- Filters Section -->
+            <div class="glass" style="padding: 1.5rem; margin-bottom: 2rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; align-items: end;">
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>Cari Bahan Ajar</label>
+                        <input type="text" v-model="searchQuery" placeholder="Kode atau Judul...">
+                    </div>
+                    
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>UT-Daerah</label>
+                        <select v-model="filterUpbjj">
+                            <option value="">Semua UT-Daerah</option>
+                            <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+                        </select>
+                    </div>
+
+                    <!-- Dependent Filter: Category only shows when UPBJJ is selected -->
+                    <div class="input-group" style="margin-bottom: 0;" v-if="filterUpbjj">
+                        <label>Kategori</label>
+                        <select v-model="filterKategori">
+                            <option value="">Semua Kategori</option>
+                            <option v-for="cat in availableKategori" :key="cat" :value="cat">{{ cat }}</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>Urutkan Berdasarkan</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <select v-model="sortBy" style="flex: 1;">
+                                <option value="judul">Judul</option>
+                                <option value="qty">Stok</option>
+                                <option value="harga">Harga</option>
+                            </select>
+                            <button @click="sortOrder = sortOrder === 'asc' ? 'desc' : 'asc'" class="btn btn-outline" style="padding: 0.5rem;">
+                                <svg v-if="sortOrder === 'asc'" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path></svg>
+                                <svg v-else width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 4h13M3 8h9m-9 4h6m4 0l4 4m0 0l4-4m-4 4v-12"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; gap: 1.5rem; align-items: center;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.875rem;">
+                            <input type="checkbox" v-model="filterLowStock">
+                            Tampilkan Stok Menipis/Kosong (Qty < Safety)
+                        </label>
+                    </div>
+                    <button @click="resetFilters" class="btn btn-outline" style="font-size: 0.75rem;">Reset Filter</button>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="glass" style="padding: 1rem; overflow-x: auto;">
+                <table>
                     <thead>
                         <tr>
-                            <th>COVER</th>
-                            <th>KODE LOKASI</th>
-                            <th>KODE BARANG</th>
-                            <th>NAMA BARANG</th>
-                            <th>JENIS</th>
-                            <th>EDISI</th>
-                            <th>STOK</th>
+                            <th>KODE / JUDUL</th>
+                            <th>KATEGORI</th>
+                            <th>UT-DAERAH</th>
+                            <th>LOKASI</th>
+                            <th>STOK / SAFETY</th>
+                            <th>STATUS</th>
+                            <th>CATATAN</th>
                             <th>AKSI</th>
                         </tr>
                     </thead>
-                    <tbody id="stokBody">
-                        <!-- Data will be injected here -->
+                    <tbody>
+                        <tr v-for="item in filteredStok" :key="item.kode">
+                            <td>
+                                <div style="font-weight: 700; color: var(--accent);">{{ item.kode }}</div>
+                                <div style="font-size: 0.875rem; font-weight: 500;">{{ item.judul }}</div>
+                            </td>
+                            <td><span class="glass" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">{{ item.kategori }}</span></td>
+                            <td>{{ item.upbjj }}</td>
+                            <td><code>{{ item.lokasiRak }}</code></td>
+                            <td>
+                                <div :style="{ color: item.qty < item.safety ? 'var(--danger)' : 'var(--text-main)', fontWeight: '700' }">
+                                    {{ item.qty }} / {{ item.safety }}
+                                </div>
+                                <div style="font-size: 0.7rem; color: var(--text-muted);">{{ formatCurrency(item.harga) }}</div>
+                            </td>
+                            <td>
+                                <span :class="['status-badge', getStatus(item).class]">
+                                    <span v-if="item.qty === 0">🚫</span>
+                                    <span v-else-if="item.qty < item.safety">⚠️</span>
+                                    <span v-else>✅</span>
+                                    {{ getStatus(item).label }}
+                                </span>
+                            </td>
+                            <td v-html="item.catatanHTML" style="font-size: 0.875rem; color: var(--text-muted); max-width: 200px;"></td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <button @click="openEditModal(item)" class="btn btn-outline" style="padding: 0.5rem;">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    </button>
+                                    <button @click="deleteStok(item.kode)" class="btn btn-outline" style="padding: 0.5rem; color: var(--danger); border-color: rgba(239, 68, 68, 0.2);">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="filteredStok.length === 0">
+                            <td colspan="8" style="text-align: center; padding: 4rem; color: var(--text-muted);">
+                                Tidak ada data yang sesuai dengan filter.
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
-        </div>
-    </main>
+        </main>
 
-    <!-- Add Stock Modal -->
-    <div id="addModal" class="modal">
-        <div class="glass modal-content animate-fade">
-            <h3 class="font-display" style="margin-bottom: 2rem;">Tambah Item Baru</h3>
-            <form id="addStokForm">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                    <div class="input-group">
-                        <label>Kode Lokasi</label>
-                        <input type="text" id="kodeLokasi" placeholder="Misal: 0TMP01" required>
+        <!-- Modal for Add/Edit -->
+        <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal">
+            <div class="glass modal-container animate-fade" style="padding: 2.5rem;">
+                <h3 class="font-display" style="margin-bottom: 2rem;">{{ isEditMode ? 'Edit Bahan Ajar' : 'Tambah Bahan Ajar Baru' }}</h3>
+                <form @submit.prevent="saveStok">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Kode Mata Kuliah *</label>
+                            <input type="text" v-model="newStok.kode" placeholder="Misal: EKMA4116" :disabled="isEditMode" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Nama Mata Kuliah *</label>
+                            <input type="text" v-model="newStok.judul" placeholder="Judul Buku" required>
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label>Kode Barang</label>
-                        <input type="text" id="kodeBarang" placeholder="Misal: ASIP4301" required>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Kategori</label>
+                            <select v-model="newStok.kategori">
+                                <option v-for="cat in kategoriList" :key="cat" :value="cat">{{ cat }}</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>UT-Daerah *</label>
+                            <select v-model="newStok.upbjj" required>
+                                <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="input-group">
-                    <label>Nama Barang</label>
-                    <input type="text" id="namaBarang" placeholder="Nama Buku / Modul" required>
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
-                    <div class="input-group">
-                        <label>Jenis</label>
-                        <select id="jenisBarang">
-                            <option value="BMP">BMP</option>
-                            <option value="Non-BMP">Non-BMP</option>
-                        </select>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Lokasi Rak</label>
+                            <input type="text" v-model="newStok.lokasiRak" placeholder="R1-A1">
+                        </div>
+                        <div class="input-group">
+                            <label>Harga (IDR)</label>
+                            <input type="number" v-model.number="newStok.harga">
+                        </div>
+                        <div class="input-group">
+                            <label>Jumlah Stok</label>
+                            <input type="number" v-model.number="newStok.qty" required>
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label>Edisi</label>
-                        <input type="text" id="edisi" placeholder="1" required>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Safety Stock</label>
+                            <input type="number" v-model.number="newStok.safety" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Catatan (HTML)</label>
+                            <input type="text" v-model="newStok.catatanHTML" placeholder="<b>Teks</b>">
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label>Stok</label>
-                        <input type="number" id="stok" placeholder="0" required>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button type="button" @click="closeModal" class="btn btn-outline" style="flex: 1; justify-content: center;">Batal</button>
+                        <button type="submit" class="btn btn-primary" style="flex: 2; justify-content: center;">Simpan Data</button>
                     </div>
-                </div>
-                <div class="input-group">
-                    <label>URL Gambar Cover (Opsional)</label>
-                    <input type="text" id="cover" placeholder="URL Gambar">
-                </div>
-                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-                    <button type="button" onclick="hideModal()" class="btn btn-outline" style="flex: 1; justify-content: center;">Batal</button>
-                    <button type="submit" class="btn btn-primary" style="flex: 2; justify-content: center;">Simpan Item</button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="js/data.js"></script>
-    <script src="js/script.js"></script>
-    <script>
-        function renderStok() {
-            const body = document.getElementById('stokBody');
-            body.innerHTML = '';
-            
-            // Get data from localStorage
-            const data = getStok();
-            
-            data.forEach((item, index) => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>
-                        <div style="width: 50px; height: 70px; border-radius: 8px; overflow: hidden; background: var(--secondary); border: 1px solid var(--glass-border);">
-                            <img src="${item.cover || 'https://via.placeholder.com/50x70'}" alt="cover" style="width: 100%; height: 100%; object-fit: cover;">
-                        </div>
-                    </td>
-                    <td style="font-weight: 600;">${item.kodeLokasi}</td>
-                    <td><code style="background: rgba(225, 29, 72, 0.1); color: var(--accent); padding: 0.25rem 0.5rem; border-radius: 4px;">${item.kodeBarang}</code></td>
-                    <td style="font-weight: 500;">${item.namaBarang}</td>
-                    <td><span class="glass" style="padding: 0.25rem 0.75rem; font-size: 0.75rem; border-radius: 99px;">${item.jenisBarang}</span></td>
-                    <td>${item.edisi}</td>
-                    <td style="font-weight: 700; color: ${item.stok < 200 ? 'var(--accent)' : 'inherit'}">${item.stok}</td>
-                    <td>
-                        <button onclick="deleteRow(${index})" class="btn btn-outline" style="padding: 0.5rem; color: #ef4444; border-color: rgba(239, 68, 68, 0.2);">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        </button>
-                    </td>
-                `;
-                body.appendChild(row);
-            });
-        }
-
-        function showModal() { document.getElementById('addModal').style.display = 'flex'; }
-        function hideModal() { document.getElementById('addModal').style.display = 'none'; }
-
-        document.getElementById('addStokForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const newItem = {
-                kodeLokasi: document.getElementById('kodeLokasi').value,
-                kodeBarang: document.getElementById('kodeBarang').value,
-                namaBarang: document.getElementById('namaBarang').value,
-                jenisBarang: document.getElementById('jenisBarang').value,
-                edisi: document.getElementById('edisi').value,
-                stok: parseInt(document.getElementById('stok').value),
-                cover: document.getElementById('cover').value
-            };
-            
-            let data = getStok();
-            data.push(newItem);
-            saveStok(data);
-            
-            renderStok();
-            hideModal();
-            this.reset();
-            
-            Swal.fire({
-                title: 'Berhasil!',
-                text: 'Bahan ajar baru telah ditambahkan.',
-                icon: 'success',
-                background: '#0f172a',
-                color: '#f8fafc',
-                confirmButtonColor: '#e11d48'
-            });
-        });
-
-        function deleteRow(index) {
-            Swal.fire({
-                title: 'Hapus Item?',
-                text: "Data yang dihapus tidak dapat dikembalikan!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#e11d48',
-                cancelButtonColor: '#1e293b',
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
-                background: '#0f172a',
-                color: '#f8fafc'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    let data = getStok();
-                    data.splice(index, 1);
-                    saveStok(data);
-                    
-                    renderStok();
-                    Swal.fire({
-                        title: 'Terhapus!',
-                        text: 'Data bahan ajar telah dihapus.',
-                        icon: 'success',
-                        background: '#0f172a',
-                        color: '#f8fafc',
-                        confirmButtonColor: '#e11d48'
-                    });
-                }
-            });
-        }
-
-        window.onload = renderStok;
-    </script>
+    <script src="js/stok-app.js"></script>
 </body>
 </html>

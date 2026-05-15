@@ -3,222 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SITTA - Sistem Informasi Transaksi & Tracking</title>
+    <title>SITTA - Portal Manajemen Bahan Ajar</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; 
-            width: 100vw; height: 100vh;
-            background: rgba(2, 6, 23, 0.85);
-            backdrop-filter: blur(8px);
-            z-index: 1000;
-            justify-content: center; 
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
             align-items: center;
-            animation: fadeIn 0.3s ease-out;
+            text-align: center;
+            padding: 2rem;
+            background: radial-gradient(circle at top right, rgba(225, 29, 72, 0.15), transparent),
+                        radial-gradient(circle at bottom left, rgba(30, 64, 175, 0.15), transparent);
         }
-        .modal-content {
-            width: 90%; max-width: 500px; 
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 3rem;
+        }
+        
+        .menu-card {
             padding: 3rem;
-            position: relative;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            background: rgba(30, 41, 59, 0.9);
+        }
+        
+        .menu-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(225, 29, 72, 0.1);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        
+        .menu-card h3 {
+            font-size: 1.5rem;
+            margin: 0;
+        }
+        
+        .menu-card p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
         }
     </style>
 </head>
 <body class="animate-fade">
-    <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 1rem;">
-        <div class="glass" style="width: 100%; max-width: 450px; padding: 3rem;">
-            <div style="text-align: center; margin-bottom: 2.5rem;">
-                <h1 class="logo" style="font-size: 2.5rem; margin-bottom: 0.5rem;">SITTA</h1>
-                <p style="color: var(--text-muted);">Masuk ke sistem manajemen bahan ajar</p>
-            </div>
+    <div class="hero-section">
+        <header style="margin-bottom: 4rem;">
+            <h1 class="logo" style="font-size: 4rem; margin-bottom: 1rem;">SITTA</h1>
+            <p style="font-size: 1.25rem; color: var(--text-muted);">Sistem Informasi Transaksi & Tracking Bahan Ajar</p>
+            <div style="width: 60px; height: 4px; background: var(--accent); margin: 2rem auto; border-radius: 2px;"></div>
+        </header>
 
-            <form id="loginForm">
-                <div class="input-group">
-                    <label for="email">Email Institusi</label>
-                    <input type="email" id="email" placeholder="contoh@ut.ac.id" required>
+        <div class="menu-grid">
+            <a href="stok.html" class="glass menu-card">
+                <div class="menu-icon">
+                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
                 </div>
-                <div class="input-group">
-                    <label for="password">Kata Sandi</label>
-                    <input type="password" id="password" placeholder="••••••••" required>
-                </div>
+                <h3>Stok Bahan Ajar</h3>
+                <p>Manajemen ketersediaan dan inventori seluruh UT Daerah</p>
+            </a>
 
-                <div style="margin-bottom: 2rem;">
-                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
-                        Masuk Sekarang
-                    </button>
+            <a href="tracking.html" class="glass menu-card">
+                <div class="menu-icon">
+                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                    </svg>
                 </div>
-            </form>
-
-            <div style="text-align: center; display: flex; flex-direction: column; gap: 1rem;">
-                <a href="javascript:void(0)" onclick="openModal('forgotModal')" style="color: var(--accent); text-decoration: none; font-size: 0.875rem; font-weight: 500;">
-                    Lupa kata sandi?
-                </a>
-                <p style="font-size: 0.875rem; color: var(--text-muted);">
-                    Belum punya akun? 
-                    <a href="javascript:void(0)" onclick="openModal('registerModal')" style="color: var(--accent); text-decoration: none; font-weight: 600;">Daftar Sekarang</a>
-                </p>
-            </div>
+                <h3>Tracking DO</h3>
+                <p>Pantau status pengiriman Delivery Order secara real-time</p>
+            </a>
         </div>
+
+        <footer style="margin-top: 6rem; color: var(--text-muted); font-size: 0.75rem;">
+            &copy; 2026 Universitas Terbuka - Sistem Informasi Akademik
+        </footer>
     </div>
-
-    <!-- Forgot Password Modal -->
-    <div id="forgotModal" class="modal">
-        <div class="glass modal-content animate-fade">
-            <h3 class="font-display" style="margin-bottom: 1.5rem;">Lupa Kata Sandi</h3>
-            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.875rem;">Masukkan email Anda untuk menerima instruksi pemulihan.</p>
-            <form onsubmit="handleForgot(event)">
-                <div class="input-group">
-                    <label>Email Terdaftar</label>
-                    <input type="email" placeholder="contoh@ut.ac.id" required>
-                </div>
-                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-                    <button type="button" onclick="closeModal('forgotModal')" class="btn btn-outline" style="flex: 1; justify-content: center;">Batal</button>
-                    <button type="submit" class="btn btn-primary" style="flex: 2; justify-content: center;">Kirim Instruksi</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Register Modal -->
-    <div id="registerModal" class="modal">
-        <div class="glass modal-content animate-fade">
-            <h3 class="font-display" style="margin-bottom: 1.5rem;">Daftar Akun Baru</h3>
-            <form onsubmit="handleRegister(event)">
-                <div class="input-group">
-                    <label>Nama Lengkap</label>
-                    <input type="text" placeholder="Nama Lengkap" required>
-                </div>
-                <div class="input-group">
-                    <label>Email Institusi</label>
-                    <input type="email" placeholder="contoh@ut.ac.id" required>
-                </div>
-                <div class="input-group">
-                    <label>Kata Sandi</label>
-                    <input type="password" placeholder="••••••••" required>
-                </div>
-                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-                    <button type="button" onclick="closeModal('registerModal')" class="btn btn-outline" style="flex: 1; justify-content: center;">Batal</button>
-                    <button type="submit" class="btn btn-primary" style="flex: 2; justify-content: center;">Daftar Sekarang</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="js/data.js"></script>
-    <script src="js/script.js"></script>
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            
-            // Get users from localStorage
-            const users = getUsers();
-            const user = users.find(u => u.email === email && u.password === password);
-            
-            if (user) {
-                localStorage.setItem('currentUser', JSON.stringify(user));
-                window.location.href = 'dashboard.html';
-            } else {
-                Swal.fire({
-                    title: 'Akses Ditolak',
-                    text: 'Email atau kata sandi salah.',
-                    icon: 'error',
-                    background: '#0f172a',
-                    color: '#f8fafc',
-                    confirmButtonColor: '#e11d48'
-                });
-            }
-        });
-
-        function openModal(id) {
-            document.getElementById(id).style.display = 'flex';
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).style.display = 'none';
-        }
-
-        function handleForgot(e) {
-            e.preventDefault();
-            const email = e.target.querySelector('input[type="email"]').value;
-            
-            let users = getUsers();
-            const userIndex = users.findIndex(u => u.email === email);
-            
-            if (userIndex !== -1) {
-                // Simulating password reset
-                users[userIndex].password = 'reset123'; // Temporary password
-                saveUsers(users);
-                
-                closeModal('forgotModal');
-                Swal.fire({
-                    title: 'Terkirim!',
-                    text: 'Kata sandi Anda telah direset menjadi: reset123. Silakan segera ganti setelah login.',
-                    icon: 'success',
-                    background: '#0f172a',
-                    color: '#f8fafc',
-                    confirmButtonColor: '#e11d48'
-                });
-            } else {
-                Swal.fire({
-                    title: 'Gagal',
-                    text: 'Email tidak ditemukan.',
-                    icon: 'error',
-                    background: '#0f172a',
-                    color: '#f8fafc',
-                    confirmButtonColor: '#e11d48'
-                });
-            }
-        }
-
-        function handleRegister(e) {
-            e.preventDefault();
-            const inputs = e.target.querySelectorAll('input');
-            const name = inputs[0].value;
-            const email = inputs[1].value;
-            const password = inputs[2].value;
-            
-            let users = getUsers();
-            
-            // Check if email already exists
-            if (users.find(u => u.email === email)) {
-                Swal.fire({
-                    title: 'Gagal',
-                    text: 'Email sudah terdaftar.',
-                    icon: 'error',
-                    background: '#0f172a',
-                    color: '#f8fafc',
-                    confirmButtonColor: '#e11d48'
-                });
-                return;
-            }
-
-            const newUser = {
-                id: Date.now(),
-                nama: name,
-                email: email,
-                password: password,
-                role: "User Baru",
-                lokasi: "Pusat"
-            };
-            
-            users.push(newUser);
-            saveUsers(users);
-            
-            closeModal('registerModal');
-            Swal.fire({
-                title: 'Pendaftaran Berhasil!',
-                text: 'Silakan login menggunakan akun baru Anda.',
-                icon: 'success',
-                background: '#0f172a',
-                color: '#f8fafc',
-                confirmButtonColor: '#e11d48'
-            });
-            e.target.reset();
-        }
-    </script>
 </body>
 </html>
