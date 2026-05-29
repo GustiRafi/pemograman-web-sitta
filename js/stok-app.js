@@ -1,4 +1,3 @@
-// js/stok-app.js
 const { createApp } = Vue;
 
 createApp({

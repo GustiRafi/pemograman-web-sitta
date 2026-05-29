@@ -1,4 +1,3 @@
-// js/tracking-app.js
 const { createApp } = Vue;
 
 createApp({

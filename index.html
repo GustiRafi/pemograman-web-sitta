@@ -3,104 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SITTA - Portal Manajemen Bahan Ajar</title>
-    <link rel="stylesheet" href="css/style.css">
-    <style>
-        .hero-section {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 2rem;
-            background: radial-gradient(circle at top right, rgba(225, 29, 72, 0.15), transparent),
-                        radial-gradient(circle at bottom left, rgba(30, 64, 175, 0.15), transparent);
-        }
-        
-        .menu-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            width: 100%;
-            max-width: 900px;
-            margin-top: 3rem;
-        }
-        
-        .menu-card {
-            padding: 3rem;
-            transition: var(--transition);
-            cursor: pointer;
-            text-decoration: none;
-            color: inherit;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.5rem;
-        }
-        
-        .menu-card:hover {
-            transform: translateY(-10px);
-            border-color: var(--accent);
-            background: rgba(30, 41, 59, 0.9);
-        }
-        
-        .menu-icon {
-            width: 80px;
-            height: 80px;
-            background: rgba(225, 29, 72, 0.1);
-            border-radius: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: var(--accent);
-            margin-bottom: 0.5rem;
-        }
-        
-        .menu-card h3 {
-            font-size: 1.5rem;
-            margin: 0;
-        }
-        
-        .menu-card p {
-            color: var(--text-muted);
-            font-size: 0.875rem;
-        }
-    </style>
+    <title>SITTA - Portal Universitas Terbuka</title>
+    
+    <!-- External Styles & Fonts -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- SweetAlert2 CDN for modern confirmation dialogs -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body class="animate-fade">
-    <div class="hero-section">
-        <header style="margin-bottom: 4rem;">
-            <h1 class="logo" style="font-size: 4rem; margin-bottom: 1rem;">SITTA</h1>
-            <p style="font-size: 1.25rem; color: var(--text-muted);">Sistem Informasi Transaksi & Tracking Bahan Ajar</p>
-            <div style="width: 60px; height: 4px; background: var(--accent); margin: 2rem auto; border-radius: 2px;"></div>
-        </header>
-
-        <div class="menu-grid">
-            <a href="stok.html" class="glass menu-card">
-                <div class="menu-icon">
-                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
-                    </svg>
+    <div id="app" v-cloak>
+        <!-- SPA Navigation Header -->
+        <nav>
+            <div class="container nav-content">
+                <a href="#" class="logo" style="text-decoration: none;" @click.prevent="tab = 'stok'">SITTA</a>
+                <div class="nav-links-buttons" style="display: flex; gap: 1rem;">
+                    <!-- Matching buttons click signature from image -->
+                    <button :class="['btn', tab === 'stok' ? 'btn-primary' : 'btn-outline']" @click="tab='stok'" style="padding: 0.5rem 1.25rem; font-size: 0.85rem;">Stok</button>
+                    <button :class="['btn', tab === 'tracking' ? 'btn-primary' : 'btn-outline']" @click="tab='tracking'" style="padding: 0.5rem 1.25rem; font-size: 0.85rem;">Tracking DO</button>
+                    <button :class="['btn', tab === 'order' ? 'btn-primary' : 'btn-outline']" @click="tab='order'" style="padding: 0.5rem 1.25rem; font-size: 0.85rem;">Pemesanan</button>
                 </div>
-                <h3>Stok Bahan Ajar</h3>
-                <p>Manajemen ketersediaan dan inventori seluruh UT Daerah</p>
-            </a>
-
-            <a href="tracking.html" class="glass menu-card">
-                <div class="menu-icon">
-                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-                    </svg>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <span class="glass" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-color: rgba(225,29,72,0.25); color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">UT Portal</span>
                 </div>
-                <h3>Tracking DO</h3>
-                <p>Pantau status pengiriman Delivery Order secara real-time</p>
-            </a>
-        </div>
+            </div>
+        </nav>
 
-        <footer style="margin-top: 6rem; color: var(--text-muted); font-size: 0.75rem;">
-            &copy; 2026 Universitas Terbuka - Sistem Informasi Akademik
-        </footer>
+        <!-- Main Content Area -->
+        <main class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+            <!-- Loading Indicator -->
+            <div v-if="isLoading" class="loader-container">
+                <div class="spinner"></div>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Memuat data portal SITTA...</p>
+            </div>
+
+            <!-- Page Views Routing via v-show sections exactly matching image -->
+            <div v-else class="animate-fade">
+                <section v-show="tab==='stok'">
+                    <ba-stock-table :items="state.stok"></ba-stock-table>
+                </section>
+                
+                <section v-show="tab==='tracking'">
+                    <do-tracking :data="state.tracking"></do-tracking>
+                </section>
+                
+                <section v-show="tab==='order'">
+                    <order-form 
+                        :paket="state.paket" 
+                        :ekspedisi="state.pengirimanList" 
+                        @created="handleNewDO">
+                    </order-form>
+                </section>
+            </div>
+        </main>
+
+        <!-- Root Level App Modal matching image ref signature -->
+        <app-modal ref="modal"></app-modal>
     </div>
+
+    <!-- Templates Script Blocks are dynamically injected here during app bootstrap -->
+    <!-- Scripts (urutan penting matching image) -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="js/services/api.js"></script>
+    <script src="js/components/stock-table.js"></script>
+    <script src="js/components/do-tracking.js"></script>
+    <script src="js/components/order-form.js"></script>
+    <script src="js/components/status-badge.js"></script>
+    <script src="js/components/app-modal.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
